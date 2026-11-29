@@ -59,7 +59,7 @@ Runs rsHRF on the BOLD image with the mask passed as --atlas and the chosen esti
 
 ### On brainlife.io
 
-Open the App at [doi.org/10.25663/brainlife.app.208](https://doi.org/10.25663/brainlife.app.208), choose a BOLD time series and a brain mask (`neuro/mask`, passed to rsHRF as `--atlas`), pick the `estimation` method and press **Execute**. The results are archived as a `raw` dataset tagged `rsHRF`.
+Open the App at [doi.org/10.25663/brainlife.app.208](https://doi.org/10.25663/brainlife.app.208), choose a BOLD time series and a brain mask (`neuro/mask`, passed to rsHRF as `--mask`), pick the `estimation` method and press **Execute**. The results are archived as a `raw` dataset tagged `rsHRF`.
 
 `estimation` sets the HRF basis:
 
@@ -81,9 +81,9 @@ The input BOLD should already be preprocessed; in particular it should be band-p
 
 ### Locally
 
-You need [Singularity/Apptainer](https://apptainer.org/) and [`jq`](https://jqlang.github.io/jq/). The App runs the `bids/rshrf:1.0.8` container and can need a large amount of memory.
+You need [Singularity/Apptainer](https://apptainer.org/) and [`jq`](https://jqlang.github.io/jq/). The App runs the `bids/rshrf:v1.8.0` container and can need a large amount of memory.
 
-1. Clone this repository and check out the App branch: `git checkout 1.0.8`.
+1. Clone this repository and check out the App branch: `git checkout 1.8`.
 2. Create `config.json` with the paths to your inputs (see `config.json.sample`):
 
    ```json
@@ -104,7 +104,7 @@ You need [Singularity/Apptainer](https://apptainer.org/) and [`jq`](https://jqla
 
 ```text
 results/        rsHRF outputs: HRF parameter maps, deconvolved BOLD and QC plots
-product.json    the QC plots bold_plot_1.png and bold_plot_2.png, shown on brainlife.io
+product.json    the QC plots bold_hrf_plot.png and bold_deconvolution_plot.png, shown on brainlife.io
 ```
 
 ## Citing

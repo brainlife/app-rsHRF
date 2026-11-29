@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -l nodes=1:ppn=8,vmem=250g,walltime=3:00:00
+#PBS -l nodes=1:ppn=8,vmem=250g,walltime=6:00:00
 #PBS -N rsHRF
 ##PBS -q largememory #requires access to it
 #PBS -V
@@ -13,14 +13,23 @@ estimation=$(jq -r .estimation config.json)
 
 export SINGULARITYENV_PYTHONNOUSERSITE=true
 
-time singularity exec -e docker://bids/rshrf:1.3.9 rsHRF \
-    --input_file $bold \
-    --output_dir results \
-    --atlas $mask \
+time singularity exec -e docker://bids/rshrf:v1.8.0 rsHRF \
+    $bold \
+    results \
+    --no-bids \
+    --mask $mask \
     --estimation $estimation
 
 #1.0.1 doesn't work yet.
 #time SINGULARITYENV_PYTHONNOUSERSITE=true singularity exec -e docker://bids/rshrf:1.0.1 rsHRF --n_jobs 8 --input_file $bold results --atlas $mask --estimation $estimation
+
+#stop here if rsHRF did not write the QC plots; set -e cannot see a failed $(...) inside the heredoc below
+for plot in results/bold_hrf_plot.png results/bold_deconvolution_plot.png; do
+    if [ ! -f "$plot" ]; then
+        echo "missing QC plot: $plot" >&2
+        exit 1
+    fi
+done
 
 #store QC graph on product.json
 cat << EOF > product.json
@@ -29,12 +38,12 @@ cat << EOF > product.json
         { 
             "type": "image/png", 
 	    "name": "plot1(TBD)",
-            "base64": "$(base64 -w 0 results/bold_plot_1.png)"
+            "base64": "$(base64 -w 0 results/bold_hrf_plot.png)"
         },
         { 
             "type": "image/png", 
 	    "name": "plot2(TBD)",
-            "base64": "$(base64 -w 0 results/bold_plot_2.png)"
+            "base64": "$(base64 -w 0 results/bold_deconvolution_plot.png)"
         }
     ]
 }
